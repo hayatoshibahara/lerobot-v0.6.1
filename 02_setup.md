@@ -38,7 +38,7 @@
 | `TELEOP_ID` | `my_leader` | 固定（手順 1） |
 | `ROBOT_PORT` | フォロワーの USB ポート名 | 手順 2 |
 | `TELEOP_PORT` | リーダーの USB ポート名 | 手順 2 |
-| `CAMERAS` | 2 台のカメラの設定 | 手順 6 |
+| `CAMERAS` | 2 台のカメラの設定 | 手順 5 |
 
 変数は LeRobot 用の環境（`lerobot`）に保存する。保存した変数は、ターミナルを閉じても消えない。**新しいターミナルでも `conda activate lerobot` を実行すれば、自動で使えるようになる。**
 
@@ -106,63 +106,7 @@ conda activate lerobot
 
 > USB を差す場所を変えるとポート名が変わることがある。その場合は調べ直して、6 をやり直す（同じ名前で保存すると上書きされる）。
 
-## 手順 3: モーターを設定する（新品のときだけ）
-
-> **すでに設定済みのアームでは、この手順を飛ばして手順 4 へ進む。**
-> 新品のモーターを使うとき、またはモーターを交換したときだけ行う。
-
-各モーターに番号（ID）を書き込む。**ボードにはモーターを 1 個ずつつなぐ**。
-
-### フォロワー
-
-**Mac の場合**
-
-```bash
-lerobot-setup-motors \
-  --robot.type=$ROBOT_TYPE \
-  --robot.port=$ROBOT_PORT
-```
-
-**Windows の場合**
-
-```bat
-lerobot-setup-motors ^
-  --robot.type=%ROBOT_TYPE% ^
-  --robot.port=%ROBOT_PORT%
-```
-
-画面の指示に従って進める。
-
-1. `Connect the controller board to the 'gripper' motor only` と出たら、グリッパーのモーター **だけ** をボードにつなぎ、`Enter` を押す。
-2. `'gripper' motor id set to 6` と出たら成功。
-3. 次のモーター名が表示されるので、そのモーターだけをつなぎ替えて `Enter` を押す。6 個すべて繰り返す。
-4. 終わったら、モーター同士をケーブルで数珠つなぎにし、肩のモーター（ID 1）をボードにつなぐ。
-
-手順は公式動画で確認できる: [モーター設定の動画](https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/lerobot/setup_motors_so101_2.mp4)
-
-### リーダー
-
-同じ流れで行う。
-
-**Mac の場合**
-
-```bash
-lerobot-setup-motors \
-  --teleop.type=$TELEOP_TYPE \
-  --teleop.port=$TELEOP_PORT
-```
-
-**Windows の場合**
-
-```bat
-lerobot-setup-motors ^
-  --teleop.type=%TELEOP_TYPE% ^
-  --teleop.port=%TELEOP_PORT%
-```
-
-> エラーが出たら: 電源、USB ケーブル、モーターの 3 ピンケーブルが抜けていないか確認する。
-
-## 手順 4: キャリブレーションする
+## 手順 3: キャリブレーションする
 
 リーダーとフォロワーが同じ姿勢で同じ値になるよう、各関節の範囲を登録する。**両方のアームで行う。**
 
@@ -216,7 +160,7 @@ lerobot-calibrate ^
   --teleop.id=%TELEOP_ID%
 ```
 
-## 手順 5: テレオペレーションで動かす
+## 手順 4: テレオペレーションで動かす
 
 リーダーを動かすとフォロワーが追従するか確認する。フォロワーの周りに何もないことを確認してから実行する。
 
@@ -246,9 +190,9 @@ lerobot-teleoperate ^
 
 **確認**: リーダーをゆっくり動かし、フォロワーが同じように動けば OK。終了は `Ctrl + C`。
 
-> 動かない・姿勢が大きくずれる場合: `conda env config vars list` で変数の値を確認し、手順 4 のキャリブレーションをやり直す。
+> 動かない・姿勢が大きくずれる場合: `conda env config vars list` で変数の値を確認し、手順 3 のキャリブレーションをやり直す。
 
-## 手順 6: カメラを追加する
+## 手順 5: カメラを追加する
 
 ### カメラ番号を調べて変数に保存する
 
@@ -337,7 +281,7 @@ CAMERAS = {front: {type: opencv, index_or_path: 0, width: 640, height: 480, fps:
 
 ## 参考
 
-- [LeRobot 公式: SO-101](https://huggingface.co/docs/lerobot/v0.6.1/so101)
-- [LeRobot 公式: Imitation Learning on Real-World Robots](https://huggingface.co/docs/lerobot/v0.6.1/il_robots)
-- [LeRobot 公式: Cameras](https://huggingface.co/docs/lerobot/v0.6.1/cameras)
+- [LeRobot 公式: SO-101](https://huggingface.co/docs/lerobot/v0.7.1/so101)
+- [LeRobot 公式: Imitation Learning on Real-World Robots](https://huggingface.co/docs/lerobot/v0.7.1/il_robots)
+- [LeRobot 公式: Cameras](https://huggingface.co/docs/lerobot/v0.7.1/cameras)
 - [LeRobot 公式: quickstart.ipynb](https://github.com/huggingface/lerobot/blob/main/examples/notebooks/quickstart.ipynb)（変数でコマンドを管理する方法の元）

@@ -7,7 +7,7 @@
 ## 全体の流れ
 
 ```text
-[Colab]  GPU を準備 → LeRobot を入れる → ログイン → 学習（進み具合は W&B で確認、モデルは Hub に自動保存）
+[Colab]  GPU を準備 → LeRobot を入れる → ログイン → 学習（進み具合は Trackio で確認、モデルは Hub に自動保存）
 [自分の PC]  Hub のモデルで SO-101 を動かす → 成功率を記録
 ```
 
@@ -17,18 +17,17 @@
 - [2. SO-101 のセットアップ](./02_setup.md) と [3. データセットの収録](./03_dataset.md) で保存した変数
 - [3. データセットの収録](./03_dataset.md) の手順 2 で作った Hugging Face の **Write** トークン
 - Google アカウント
-- Weights & Biases（W&B）アカウント（手順 4 で作る）
 - 収録時と同じ SO-101・カメラ配置・照明
 
 ## この資料で追加する変数
 
 | 変数 | 例 | 値を決める場所 |
 | --- | --- | --- |
-| `POLICY_REPO_ID` | `taro-yamada/act-so101-pick-cube` | 手順 5（Colab。学習したモデルの保存先） |
-| `OUTPUT_DIR` | `outputs/train/act-so101-pick-cube` | 手順 5（Colab。作業フォルダ） |
-| `POLICY_PATH` | `taro-yamada/act-so101-pick-cube` | 手順 8（PC。評価に使うモデル） |
-| `POLICY_DEVICE` | `mps` または `cpu` | 手順 8（PC。評価に使う PC の種類で決まる） |
-| `EVAL_REPO_ID` | `taro-yamada/eval_act-so101-pick-cube` | 手順 8（PC。評価データの保存先） |
+| `POLICY_REPO_ID` | `taro-yamada/act-so101-pick-cube` | 手順 4（Colab。学習したモデルの保存先） |
+| `OUTPUT_DIR` | `outputs/train/act-so101-pick-cube` | 手順 4（Colab。作業フォルダ） |
+| `POLICY_PATH` | `taro-yamada/act-so101-pick-cube` | 手順 7（PC。評価に使うモデル） |
+| `POLICY_DEVICE` | `mps` または `cpu` | 手順 7（PC。評価に使う PC の種類で決まる） |
+| `EVAL_REPO_ID` | `taro-yamada/eval_act-so101-pick-cube` | 手順 7（PC。評価データの保存先） |
 
 > モデルと評価データは **誰でも見られる公開設定** で Hub に保存される。評価中も、人の顔や個人情報がカメラに映らないようにする。
 
@@ -53,7 +52,7 @@ Colab のセルは **上から順に 1 つずつ** 実行する（セル左の �
 ### 手順 2: LeRobot を入れる
 
 ```python
-%pip install "lerobot[training]==0.6.1"
+%pip install "lerobot[training]==0.7.1"
 ```
 
 数分かかる。最後に **「セッションを再起動」** を求められたら押し、次の手順から続ける。
@@ -77,31 +76,9 @@ Colab のセルは **上から順に 1 つずつ** 実行する（セル左の �
    print("ログイン中:", whoami()["name"])
    ```
 
-   自分のユーザー名が表示されれば OK。この名前を手順 5 で使う。
+   自分のユーザー名が表示されれば OK。この名前を手順 4 で使う。
 
-### 手順 4: W&B にログインする
-
-W&B は、学習の進み具合をグラフで見るためのサービスである。
-
-1. [W&B の登録ページ](https://wandb.ai/signup) でアカウントを作る。
-2. [API キーのページ](https://wandb.ai/authorize) を開き、表示された API キーをコピーする。
-3. 手順 3 と同じ方法で、Colab のシークレットに追加する。
-   - 名前: `WANDB_API_KEY`
-   - 値: コピーした API キー
-   - **ノートブックからのアクセス** をオンにする
-4. 次のセルを実行する。
-
-   ```python
-   import wandb
-
-   wandb.login(key=userdata.get("WANDB_API_KEY"))
-   ```
-
-   `True` が表示されれば OK。
-
-> API キーもパスワードと同じ。チャットやスクリーンショットに載せない。
-
-### 手順 5: 変数を設定する
+### 手順 4: 変数を設定する
 
 Colab は自分の PC とは別のコンピューターなので、PC に保存した変数は使えない。ここで改めて設定する。
 
@@ -113,7 +90,7 @@ POLICY_REPO_ID = "taro-yamada/act-so101-pick-cube"
 OUTPUT_DIR = "outputs/train/act-so101-pick-cube"
 ```
 
-### 手順 6: 学習を始める
+### 手順 5: 学習を始める
 
 ```python
 !lerobot-train \
@@ -127,12 +104,10 @@ OUTPUT_DIR = "outputs/train/act-so101-pick-cube"
   --steps=30000 \
   --save_freq=1000 \
   --save_checkpoint_to_hub=true \
-  --wandb.enable=true \
-  --wandb.project=lerobot-so101-act \
-  --wandb.disable_artifact=true
+  --trackio.project=lerobot-so101-act
 ```
 
-Colab では `{変数名}` と書くと、手順 5 の変数の値に置き換わる。
+Colab では `{変数名}` と書くと、手順 4 の変数の値に置き換わる。
 
 | 指定 | 意味 |
 | --- | --- |
@@ -141,14 +116,15 @@ Colab では `{変数名}` と書くと、手順 5 の変数の値に置き換�
 | `--batch_size=8` | 一度に学習するデータの数（公式の推奨値） |
 | `--steps=30000` | 学習の回数。最初の評価にちょうどよい区切り |
 | `--save_freq=1000` / `--save_checkpoint_to_hub=true` | 1,000 回ごとに途中経過を Hub に保存する |
-| `--wandb.enable=true` / `--wandb.project` | 進み具合を W&B に送る |
-| `--wandb.disable_artifact=true` | モデルファイルを W&B に二重保存しない（Hub に保存済みのため） |
+| `--trackio.project` | Trackio で進み具合を記録するときのプロジェクト名 |
 
-### 手順 7: W&B で進み具合を確認する
+### 手順 6: Trackio で進み具合を確認する
 
-1. 学習が始まると、ログに `https://wandb.ai/...` で始まる URL が出る。開く。
-   （見つからなければ [W&B](https://wandb.ai/home) で `lerobot-so101-act` プロジェクトを開く）
-2. 次のグラフを見る。
+Trackio は、学習の進み具合をグラフで見るためのサービスである。手順 3 で Hugging Face にログインしているので、追加の登録は要らない。学習の記録は、自分だけが見られる非公開の Space `ユーザー名/lerobot-trackio` に自動で送られる。
+
+1. 学習が始まると、ログに `Track this run --> https://huggingface.co/spaces/...` という行が出る。その URL を開く。
+   （見つからなければ `https://huggingface.co/spaces/` の後ろに `ユーザー名/lerobot-trackio` を付けた URL を開く）
+2. プロジェクト `lerobot-so101-act` を選び、次のグラフを見る。
 
 | グラフ | 見方 |
 | --- | --- |
@@ -156,7 +132,7 @@ Colab では `{変数名}` と書くと、手順 5 の変数の値に置き換�
 | `train/steps` | 何回目まで進んだか。30,000 で完了 |
 | `train/grad_norm` | `NaN` になったり急に跳ね上がり続けたりしたら異常 |
 
-順調なときの `train/loss` の例。最初に大きく下がり、その後はなだらかになる。
+順調なときの `train/loss` の例（画面は W&B のもの。Trackio でも線の形は同じように見える）。最初に大きく下がり、その後はなだらかになる。
 
 ![train/loss の例](./asset/trained.png)
 
@@ -166,9 +142,9 @@ Colab では `{変数名}` と書くと、手順 5 の変数の値に置き換�
 
 ### 途中で切れたとき
 
-Colab は長時間使うと切断されることがある。途中経過は Hub に保存されているので、続きから再開できる。W&B のグラフも続きから記録される。
+Colab は長時間使うと切断されることがある。途中経過は Hub に保存されているので、続きから再開できる。Trackio のグラフも続きから記録される。
 
-1. 新しいランタイムで手順 1〜5 を実行する。
+1. 新しいランタイムで手順 1〜4 を実行する。
 2. 次を実行する。
 
    ```python
@@ -181,7 +157,7 @@ Colab は長時間使うと切断されることがある。途中経過は Hub 
 
 ここからは自分の PC のターミナルで行う。変数の保存と使い方は [2. SO-101 のセットアップ](./02_setup.md#変数の使い方) と同じ。コマンドは **「Mac の場合」「Windows の場合」** のうち、自分の PC の方を使う。
 
-### 手順 8: 準備する
+### 手順 7: 準備する
 
 1. フォロワーの電源・USB とカメラ 2 台をつなぐ（**リーダーは不要**）。
 2. カメラの位置・照明・茶色い箱の位置を収録時と同じにする。
@@ -217,7 +193,7 @@ Colab は長時間使うと切断されることがある。途中経過は Hub 
    - `POLICY_DEVICE` は **Apple Silicon の Mac なら `mps`、それ以外（Intel Mac・Windows）は `cpu`** にする。
    - `EVAL_REPO_ID` は評価データの保存先。名前は `eval_` で始める。
 
-### 手順 9: 短く動かして安全を確認する
+### 手順 8: 短く動かして安全を確認する
 
 まず **対象物を置かずに** 10 秒だけ動かす。
 
@@ -257,7 +233,7 @@ lerobot-rollout ^
 
 > 激しく震える、変な方向へ動く場合はすぐ `Ctrl + C` で止める。まず `conda env config vars list` で、`CAMERAS` と `ROBOT_ID` が収録時と同じか確認する。
 
-### 手順 10: 10 回評価する
+### 手順 9: 10 回評価する
 
 対象物を置き、10 回の試行を記録する。立方体の開始位置は収録時の 5 か所から各 2 回にする。
 
@@ -305,7 +281,7 @@ lerobot-rollout ^
 - キー操作は収録時と同じ（`→` 次へ、`←` やり直し、`Esc` 終了）。
 - `←`（やり直し）は、カメラが外れたなど **モデルと関係ないトラブルのときだけ** 使う。モデルの失敗は失敗として数える。
 
-### 手順 11: 結果を記録する
+### 手順 10: 結果を記録する
 
 成功・失敗は自動では判定されない。見て記録する。
 
@@ -364,20 +340,20 @@ lerobot-rollout ^
    conda activate lerobot
    ```
 
-3. 手順 9・10 のコマンドをそのまま実行する。
-4. 最終モデルの評価に戻すときは、手順 8 の 5 をもう一度実行する。
+3. 手順 8・9 のコマンドをそのまま実行する。
+4. 最終モデルの評価に戻すときは、手順 7 の 5 をもう一度実行する。
 
 ## まとめ
 
-- [ ] Colab で学習し、W&B で `loss` が下がるのを確認した
+- [ ] Colab で学習し、Trackio で `loss` が下がるのを確認した
 - [ ] Hub にモデルが保存された
 - [ ] 収録時と同じ `CAMERAS`・`ROBOT_ID` でモデルを動かせた
 - [ ] 10 回評価して成功率を記録した
 
 ## 参考
 
-- [LeRobot 公式: ACT](https://huggingface.co/docs/lerobot/v0.6.1/act)
-- [LeRobot 公式: Train a policy / Run inference](https://huggingface.co/docs/lerobot/v0.6.1/il_robots#train-a-policy)
-- [LeRobot 公式: Inference（lerobot-rollout）](https://huggingface.co/docs/lerobot/v0.6.1/inference)
-- [W&B Quickstart](https://docs.wandb.ai/quickstart)
+- [LeRobot 公式: ACT](https://huggingface.co/docs/lerobot/v0.7.1/act)
+- [LeRobot 公式: Train a policy / Run inference](https://huggingface.co/docs/lerobot/v0.7.1/il_robots#train-a-policy)
+- [LeRobot 公式: Inference（lerobot-rollout）](https://huggingface.co/docs/lerobot/v0.7.1/inference)
+- [Trackio](https://huggingface.co/docs/trackio)
 - [ACT の論文](https://arxiv.org/abs/2304.13705)

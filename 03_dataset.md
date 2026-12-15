@@ -295,5 +295,5 @@ DATASET_REPO_ID = taro-yamada/so101-pick-cube
 
 ## 参考
 
-- [LeRobot 公式: Record a dataset](https://huggingface.co/docs/lerobot/v0.6.1/il_robots#record-a-dataset)
+- [LeRobot 公式: Record a dataset](https://huggingface.co/docs/lerobot/v0.7.1/il_robots#record-a-dataset)
 - [What makes a good dataset（公式ブログ）](https://huggingface.co/blog/lerobot-datasets#what-makes-a-good-dataset)

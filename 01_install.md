@@ -2,13 +2,13 @@
 
 ## 概要
 
-SO-101 を操作する PC に LeRobot v0.6.1 を入れる。所要時間は約 30 分。
+SO-101 を操作する PC に LeRobot v0.7.1 を入れる。所要時間は約 30 分。
 
 > モデルの学習は Google Colab で行うため、この PC に GPU は不要。
 
 ## 準備物
 
-- macOS または Windows 10/11 の PC（WSL2 は使わない）
+- macOS 14 以上（Apple Silicon で MPS を使うなら 15 以上）または Windows 10/11 の PC（WSL2 は使わない）
 - インターネット接続
 - 20 GB 以上の空き容量
 
@@ -72,14 +72,16 @@ conda install -y -c conda-forge "ffmpeg<9"
 `(lerobot)` が表示されていることを確認してから実行する。数分かかる。
 
 ```bash
-pip install "lerobot[core_scripts,feetech]==0.6.1"
+pip install "lerobot[core_scripts,feetech]==0.7.1"
 ```
 
 | 指定 | 内容 |
 | --- | --- |
 | `core_scripts` | キャリブレーション、操作、データ収録などのコマンド |
 | `feetech` | SO-101 のモーターと通信する部品 |
-| `==0.6.1` | ワークショップと同じバージョンに固定する |
+| `==0.7.1` | ワークショップと同じバージョンに固定する |
+
+> 以前のワークショップで v0.6.1 を入れた人は、環境を作り直さなくてよい。`conda activate lerobot` を実行してから上のコマンドを実行すると、v0.7.1 に上がる。キャリブレーションのファイルはそのまま使える。
 
 ## 手順 5: 動作を確認する
 
@@ -90,7 +92,7 @@ lerobot-info
 次のように表示されれば完了。
 
 ```text
-- LeRobot version: 0.6.1
+- LeRobot version: 0.7.1
 - Python version: 3.12.x
 ...
 - lerobot scripts: [..., 'lerobot-calibrate', 'lerobot-find-port', 'lerobot-record', ...]
@@ -114,5 +116,5 @@ conda activate lerobot
 
 ## 参考
 
-- [LeRobot 公式: Installation](https://huggingface.co/docs/lerobot/v0.6.1/installation)
+- [LeRobot 公式: Installation](https://huggingface.co/docs/lerobot/v0.7.1/installation)
 - [Miniforge](https://github.com/conda-forge/miniforge)

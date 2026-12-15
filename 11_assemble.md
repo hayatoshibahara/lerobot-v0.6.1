@@ -79,12 +79,12 @@
 
 | 関節 | 公式の手順と動画 |
 | --- | --- |
-| Joint 1 | [Joint 1](https://huggingface.co/docs/lerobot/v0.6.1/so101#joint-1) |
-| Joint 2 | [Joint 2](https://huggingface.co/docs/lerobot/v0.6.1/so101#joint-2) |
-| Joint 3 | [Joint 3](https://huggingface.co/docs/lerobot/v0.6.1/so101#joint-3) |
-| Joint 4 | [Joint 4](https://huggingface.co/docs/lerobot/v0.6.1/so101#joint-4) |
-| Joint 5 | [Joint 5](https://huggingface.co/docs/lerobot/v0.6.1/so101#joint-5) |
-| Gripper / Handle | [Gripper / Handle](https://huggingface.co/docs/lerobot/v0.6.1/so101#gripper--handle) |
+| Joint 1 | [Joint 1](https://huggingface.co/docs/lerobot/v0.7.1/so101#joint-1) |
+| Joint 2 | [Joint 2](https://huggingface.co/docs/lerobot/v0.7.1/so101#joint-2) |
+| Joint 3 | [Joint 3](https://huggingface.co/docs/lerobot/v0.7.1/so101#joint-3) |
+| Joint 4 | [Joint 4](https://huggingface.co/docs/lerobot/v0.7.1/so101#joint-4) |
+| Joint 5 | [Joint 5](https://huggingface.co/docs/lerobot/v0.7.1/so101#joint-5) |
+| Gripper / Handle | [Gripper / Handle](https://huggingface.co/docs/lerobot/v0.7.1/so101#gripper--handle) |
 
 **コツ**
 
@@ -93,7 +93,7 @@
 
   ![ケーブルの通し方](./asset/seedstudio3.png)
 
-> モーターの番号（ID）の設定は [2. SO-101 のセットアップ](./02_setup.md) の手順 3 で行う。公式手順では組み立て前に設定するが、組み立て後でもケーブルをつなぎ替えれば設定できる。
+> 新品のモーターには、番号（ID）の設定が必要である。設定を誤ると、組み立て済みのアームのモーターの値を上書きしてしまうため、この資料では扱わない。新品のモーターを使うときは講師に相談する。
 
 ## 手順 5: ボードを取り付ける
 
@@ -116,6 +116,6 @@
 
 ## 参考
 
-- [LeRobot 公式: SO-101](https://huggingface.co/docs/lerobot/v0.6.1/so101)
+- [LeRobot 公式: SO-101](https://huggingface.co/docs/lerobot/v0.7.1/so101)
 - [TheRobotStudio/SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100)
 - [Seeed Studio: Bus Servo Driver Board](https://wiki.seeedstudio.com/bus_servo_driver_board/)
